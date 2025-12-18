@@ -1,0 +1,513 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>HVAC Grille Aspect Ratio & Blade Direction Tool</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: #f5f5f5;
+            padding: 20px;
+            color: #333;
+        }
+
+        .container {
+            max-width: 1600px;
+            margin: 0 auto;
+            background: white;
+            padding: 30px;
+            border-radius: 8px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+        }
+
+        h1 {
+            text-align: center;
+            color: #2c3e50;
+            margin-bottom: 30px;
+            font-size: 24px;
+        }
+
+        .input-section {
+            background: #f8f9fa;
+            padding: 25px;
+            border-radius: 6px;
+            margin-bottom: 30px;
+        }
+
+        .input-group {
+            display: flex;
+            gap: 15px;
+            align-items: flex-end;
+            flex-wrap: wrap;
+            margin-bottom: 20px;
+        }
+
+        .input-group:last-child {
+            margin-bottom: 0;
+        }
+
+        .field {
+            display: flex;
+            flex-direction: column;
+            gap: 5px;
+        }
+
+        label {
+            font-weight: 600;
+            color: #555;
+            font-size: 14px;
+        }
+
+        input[type="number"], input[type="text"] {
+            padding: 10px;
+            border: 2px solid #ddd;
+            border-radius: 4px;
+            font-size: 16px;
+            width: 100px;
+            max-width: 100%;
+        }
+
+        input[type="text"] {
+            width: 150px;
+        }
+
+        input:focus {
+            outline: none;
+            border-color: #3498db;
+        }
+
+        .radio-group {
+            display: flex;
+            gap: 15px;
+            align-items: center;
+        }
+
+        .radio-option {
+            display: flex;
+            align-items: center;
+            gap: 5px;
+        }
+
+        .radio-option input[type="radio"] {
+            width: 18px;
+            height: 18px;
+            cursor: pointer;
+        }
+
+        .radio-option label {
+            cursor: pointer;
+            font-weight: 500;
+        }
+
+        button {
+            background: #3498db;
+            color: white;
+            border: none;
+            padding: 12px 30px;
+            border-radius: 4px;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: background 0.3s;
+        }
+
+        button:hover {
+            background: #2980b9;
+        }
+
+        .output-section {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 30px;
+            margin-top: 30px;
+        }
+
+        .orientation-group {
+            border: 2px solid #e0e0e0;
+            border-radius: 6px;
+            padding: 20px;
+            background: #fafafa;
+        }
+
+        .orientation-group h2 {
+            font-size: 18px;
+            color: #2c3e50;
+            margin-bottom: 15px;
+            text-align: center;
+            padding-bottom: 10px;
+            border-bottom: 2px solid #3498db;
+        }
+
+        .drawing-pair {
+            display: flex;
+            gap: 20px;
+            margin-top: 20px;
+            flex-wrap: wrap;
+        }
+
+        .drawing-pair .drawing {
+            min-width: 300px;
+        }
+
+        .drawing {
+            flex: 1;
+            background: white;
+            border: 1px solid #ddd;
+            border-radius: 4px;
+            padding: 15px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+
+        .drawing h3 {
+            font-size: 14px;
+            color: #555;
+            margin-bottom: 10px;
+            font-weight: 600;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .drawing-label {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            width: 24px;
+            height: 24px;
+            background: #3498db;
+            color: white;
+            border-radius: 50%;
+            font-weight: bold;
+            font-size: 14px;
+        }
+
+        .drawing svg {
+            border: 1px solid #e0e0e0;
+            background: #fff;
+        }
+
+        .model-label {
+            margin-top: 10px;
+            font-weight: 600;
+            color: #3498db;
+            font-size: 14px;
+        }
+
+        @media print {
+            body {
+                background: white;
+            }
+
+            .input-section {
+                page-break-after: always;
+            }
+
+            button {
+                display: none;
+            }
+        }
+
+        @media (max-width: 768px) {
+            .output-section {
+                grid-template-columns: 1fr;
+            }
+
+            .drawing-pair {
+                flex-direction: column;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>HVAC Grille Aspect Ratio & Blade Direction Tool</h1>
+
+        <div class="input-section">
+            <div class="input-group">
+                <div class="field">
+                    <label for="dim1">Dimension 1 (inches)</label>
+                    <input type="number" id="dim1" value="72" min="1">
+                </div>
+
+                <div class="field">
+                    <label for="dim2">Dimension 2 (inches)</label>
+                    <input type="number" id="dim2" value="24" min="1">
+                </div>
+
+                <div class="field">
+                    <label>Dimension Format</label>
+                    <div class="radio-group">
+                        <div class="radio-option">
+                            <input type="radio" id="format-wh" name="format" value="wh" checked>
+                            <label for="format-wh">W × H</label>
+                        </div>
+                        <div class="radio-option">
+                            <input type="radio" id="format-hw" name="format" value="hw">
+                            <label for="format-hw">H × W</label>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="input-group">
+                <div class="field">
+                    <label for="model-long">Model (Blades // Long)</label>
+                    <input type="text" id="model-long" value="350RL" placeholder="e.g., 350RL">
+                </div>
+
+                <div class="field">
+                    <label for="model-short">Model (Blades // Short)</label>
+                    <input type="text" id="model-short" value="350RS" placeholder="e.g., 350RS">
+                </div>
+
+                <button onclick="generateDrawings()">Generate Drawings</button>
+            </div>
+        </div>
+
+        <div class="output-section">
+            <div class="orientation-group">
+                <h2>Blades Parallel to LONG Dimension</h2>
+                <div class="drawing-pair">
+                    <div class="drawing">
+                        <h3><span class="drawing-label">A</span>0° Orientation</h3>
+                        <svg id="long-0" width="300" height="300"></svg>
+                        <div class="model-label" id="model-long-label"></div>
+                    </div>
+                    <div class="drawing">
+                        <h3><span class="drawing-label">B</span>90° Rotated</h3>
+                        <svg id="long-90" width="300" height="300"></svg>
+                        <div class="model-label" id="model-long-label-90"></div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="orientation-group">
+                <h2>Blades Parallel to SHORT Dimension</h2>
+                <div class="drawing-pair">
+                    <div class="drawing">
+                        <h3><span class="drawing-label">C</span>0° Orientation</h3>
+                        <svg id="short-0" width="300" height="300"></svg>
+                        <div class="model-label" id="model-short-label"></div>
+                    </div>
+                    <div class="drawing">
+                        <h3><span class="drawing-label">D</span>90° Rotated</h3>
+                        <svg id="short-90" width="300" height="300"></svg>
+                        <div class="model-label" id="model-short-label-90"></div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        function generateDrawings() {
+            const dim1 = parseFloat(document.getElementById('dim1').value);
+            const dim2 = parseFloat(document.getElementById('dim2').value);
+            const format = document.querySelector('input[name="format"]:checked').value;
+            const modelLong = document.getElementById('model-long').value;
+            const modelShort = document.getElementById('model-short').value;
+
+            if (!dim1 || !dim2 || dim1 <= 0 || dim2 <= 0) {
+                alert('Please enter valid dimensions');
+                return;
+            }
+
+            // Determine width and height based on format
+            let width, height;
+            if (format === 'wh') {
+                width = dim1;
+                height = dim2;
+            } else {
+                height = dim1;
+                width = dim2;
+            }
+
+            // Determine long and short dimensions
+            const longDim = Math.max(width, height);
+            const shortDim = Math.min(width, height);
+
+            // Generate all four drawings
+            drawGrille('long-0', width, height, 'long', 0, modelLong);
+            drawGrille('long-90', width, height, 'long', 90, modelLong);
+            drawGrille('short-0', width, height, 'short', 0, modelShort);
+            drawGrille('short-90', width, height, 'short', 90, modelShort);
+
+            // Update model labels
+            document.getElementById('model-long-label').textContent = modelLong;
+            document.getElementById('model-long-label-90').textContent = modelLong;
+            document.getElementById('model-short-label').textContent = modelShort;
+            document.getElementById('model-short-label-90').textContent = modelShort;
+        }
+
+        function drawGrille(svgId, width, height, bladeOrientation, rotation, model) {
+            const svg = document.getElementById(svgId);
+            const svgWidth = 300;
+            const svgHeight = 300;
+            const padding = 40;
+            const maxDrawingWidth = svgWidth - (padding * 2);
+            const maxDrawingHeight = svgHeight - (padding * 2);
+
+            // Clear existing content
+            svg.innerHTML = '';
+
+            // Calculate dimensions for this view
+            let displayWidth, displayHeight, dimWidth, dimHeight;
+            if (rotation === 0) {
+                displayWidth = width;
+                displayHeight = height;
+                dimWidth = width;
+                dimHeight = height;
+            } else {
+                displayWidth = height;
+                displayHeight = width;
+                dimWidth = height;
+                dimHeight = width;
+            }
+
+            // Calculate scale to fit in SVG
+            const scaleX = maxDrawingWidth / displayWidth;
+            const scaleY = maxDrawingHeight / displayHeight;
+            const scale = Math.min(scaleX, scaleY);
+
+            const rectWidth = displayWidth * scale;
+            const rectHeight = displayHeight * scale;
+            const x = (svgWidth - rectWidth) / 2;
+            const y = (svgHeight - rectHeight) / 2;
+
+            // Draw rectangle
+            const rect = document.createElementNS('http://www.w3.org/2000/svg', 'rect');
+            rect.setAttribute('x', x);
+            rect.setAttribute('y', y);
+            rect.setAttribute('width', rectWidth);
+            rect.setAttribute('height', rectHeight);
+            rect.setAttribute('fill', '#e8f4f8');
+            rect.setAttribute('stroke', '#2c3e50');
+            rect.setAttribute('stroke-width', '2');
+            svg.appendChild(rect);
+
+            // Determine blade direction
+            // For "long" orientation: blades parallel to the longer original dimension
+            // For "short" orientation: blades parallel to the shorter original dimension
+            // When square (width === height), default to horizontal for "long", vertical for "short"
+
+            let bladesHorizontal;
+
+            if (width === height) {
+                // Square grille case
+                if (rotation === 0) {
+                    bladesHorizontal = (bladeOrientation === 'long');
+                } else {
+                    bladesHorizontal = (bladeOrientation !== 'long');
+                }
+            } else {
+                // Non-square grille case
+                if (rotation === 0) {
+                    if (bladeOrientation === 'long') {
+                        bladesHorizontal = (width > height);
+                    } else {
+                        bladesHorizontal = (width < height);
+                    }
+                } else {
+                    if (bladeOrientation === 'long') {
+                        bladesHorizontal = (height > width);
+                    } else {
+                        bladesHorizontal = (height < width);
+                    }
+                }
+            }
+
+            // Draw blades
+            const bladeColor = '#3498db';
+            const bladeSpacing = 12; // pixels between blades
+
+            if (bladesHorizontal) {
+                // Horizontal blades
+                const numBlades = Math.floor(rectHeight / bladeSpacing);
+                for (let i = 1; i < numBlades; i++) {
+                    const lineY = y + (i * rectHeight / numBlades);
+                    const line = document.createElementNS('http://www.w3.org/2000/svg', 'line');
+                    line.setAttribute('x1', x);
+                    line.setAttribute('y1', lineY);
+                    line.setAttribute('x2', x + rectWidth);
+                    line.setAttribute('y2', lineY);
+                    line.setAttribute('stroke', bladeColor);
+                    line.setAttribute('stroke-width', '2');
+                    svg.appendChild(line);
+                }
+            } else {
+                // Vertical blades
+                const numBlades = Math.floor(rectWidth / bladeSpacing);
+                for (let i = 1; i < numBlades; i++) {
+                    const lineX = x + (i * rectWidth / numBlades);
+                    const line = document.createElementNS('http://www.w3.org/2000/svg', 'line');
+                    line.setAttribute('x1', lineX);
+                    line.setAttribute('y1', y);
+                    line.setAttribute('x2', lineX);
+                    line.setAttribute('y2', y + rectHeight);
+                    line.setAttribute('stroke', bladeColor);
+                    line.setAttribute('stroke-width', '2');
+                    svg.appendChild(line);
+                }
+            }
+
+            // Add dimension labels
+            // Width label (bottom)
+            const widthText = document.createElementNS('http://www.w3.org/2000/svg', 'text');
+            widthText.setAttribute('x', svgWidth / 2);
+            widthText.setAttribute('y', y + rectHeight + 25);
+            widthText.setAttribute('text-anchor', 'middle');
+            widthText.setAttribute('fill', '#2c3e50');
+            widthText.setAttribute('font-size', '12');
+            widthText.setAttribute('font-weight', 'bold');
+            widthText.textContent = dimWidth + '"';
+            svg.appendChild(widthText);
+
+            // Height label (right side)
+            const heightText = document.createElementNS('http://www.w3.org/2000/svg', 'text');
+            heightText.setAttribute('x', x + rectWidth + 15);
+            heightText.setAttribute('y', svgHeight / 2);
+            heightText.setAttribute('text-anchor', 'start');
+            heightText.setAttribute('fill', '#2c3e50');
+            heightText.setAttribute('font-size', '12');
+            heightText.setAttribute('font-weight', 'bold');
+            heightText.setAttribute('dominant-baseline', 'middle');
+            heightText.textContent = dimHeight + '"';
+            svg.appendChild(heightText);
+
+            // Add W and H labels
+            const wLabel = document.createElementNS('http://www.w3.org/2000/svg', 'text');
+            wLabel.setAttribute('x', svgWidth / 2);
+            wLabel.setAttribute('y', y + rectHeight + 15);
+            wLabel.setAttribute('text-anchor', 'middle');
+            wLabel.setAttribute('fill', '#7f8c8d');
+            wLabel.setAttribute('font-size', '10');
+            wLabel.textContent = 'W';
+            svg.appendChild(wLabel);
+
+            const hLabel = document.createElementNS('http://www.w3.org/2000/svg', 'text');
+            hLabel.setAttribute('x', x + rectWidth + 5);
+            hLabel.setAttribute('y', svgHeight / 2);
+            hLabel.setAttribute('text-anchor', 'start');
+            hLabel.setAttribute('fill', '#7f8c8d');
+            hLabel.setAttribute('font-size', '10');
+            hLabel.setAttribute('dominant-baseline', 'middle');
+            hLabel.textContent = 'H';
+            svg.appendChild(hLabel);
+        }
+
+        // Generate initial drawings on page load
+        window.onload = function() {
+            generateDrawings();
+        };
+    </script>
+</body>
+</html>
